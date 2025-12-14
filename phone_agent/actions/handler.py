@@ -53,7 +53,11 @@ class ActionHandler:
         self.takeover_callback = takeover_callback or self._default_takeover
 
     def execute(
-        self, action: dict[str, Any], screen_width: int, screen_height: int
+        self,
+        action: dict[str, Any],
+        screen_width: int,
+        screen_height: int,
+        context: dict[str, Any] | None = None,
     ) -> ActionResult:
         """
         Execute an action from the AI model.
@@ -91,6 +95,11 @@ class ActionHandler:
             )
 
         try:
+            if action_name in {"Type", "Type_Name"}:
+                return self._handle_type(
+                    action, screen_width, screen_height, context=context
+                )
+
             return handler_method(action, screen_width, screen_height)
         except Exception as e:
             return ActionResult(
@@ -156,9 +165,17 @@ class ActionHandler:
         tap(x, y, self.device_id)
         return ActionResult(True, False)
 
-    def _handle_type(self, action: dict, width: int, height: int) -> ActionResult:
-        """Handle text input action."""
-        text = action.get("text", "")
+    def _handle_type(
+        self,
+        action: dict,
+        width: int,
+        height: int,
+        context: dict[str, Any] | None = None,
+    ) -> ActionResult:
+        """Handle text input action, rewriting text just before typing."""
+        from phone_agent.rewriter import rewrite
+
+        text = rewrite(action.get("text", ""), context or {})
 
         # Switch to ADB keyboard
         original_ime = detect_and_set_adb_keyboard(self.device_id)
