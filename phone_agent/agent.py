@@ -206,7 +206,10 @@ class PhoneAgent:
         # Execute action
         try:
             result = self.action_handler.execute(
-                action, screenshot.width, screenshot.height
+                action,
+                screenshot.width,
+                screenshot.height,
+                context=self._build_rewrite_context(),
             )
         except Exception as e:
             if self.agent_config.verbose:
@@ -240,6 +243,30 @@ class PhoneAgent:
             thinking=response.thinking,
             message=result.message or action.get("message"),
         )
+
+    def _build_rewrite_context(self) -> dict[str, Any]:
+        """Collect recent conversation snippets for text rewriting."""
+
+        recent_messages: list[dict[str, Any]] = []
+        for msg in self._context[-5:]:
+            content = msg.get("content") if isinstance(msg, dict) else None
+            role = msg.get("role") if isinstance(msg, dict) else None
+
+            if isinstance(content, list):
+                text_parts = [
+                    part.get("text")
+                    for part in content
+                    if isinstance(part, dict)
+                    and part.get("type") == "text"
+                    and part.get("text")
+                ]
+                content_value: Any = " ".join(text_parts)
+            else:
+                content_value = content
+
+            recent_messages.append({"role": role, "content": content_value})
+
+        return {"recent_messages": recent_messages}
 
     @property
     def context(self) -> list[dict[str, Any]]:

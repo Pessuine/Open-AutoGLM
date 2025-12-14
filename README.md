@@ -378,6 +378,14 @@ conn.disconnect("192.168.1.100:5555")
 | `PHONE_AGENT_MAX_STEPS` | 每个任务最大步数         | `100`                      |
 | `PHONE_AGENT_DEVICE_ID` | ADB 设备 ID        | (自动检测)                     |
 | `PHONE_AGENT_LANG`      | 语言 (`cn` 或 `en`) | `cn`                       |
+| `REWRITE_API_KEY`       | DashScope 润色 API Key | (必填，用于启用润色)            |
+| `REWRITE_ENABLED`       | 是否启用发送前润色        | `true`                     |
+| `REWRITE_BASE_URL`      | 润色模型 Base URL      | `https://dashscope.aliyuncs.com/compatible-mode/v1` |
+| `REWRITE_MODEL`         | 润色模型名称            | `qwen3-max`                |
+| `REWRITE_TIMEOUT`       | 润色请求超时时间（秒）      | `10`                      |
+
+启用发送前高情商润色时，需要在环境中设置 `REWRITE_API_KEY`（DashScope 的 API Key）。
+如果不希望对发送文本进行润色，可以将 `REWRITE_ENABLED` 设为 `false` 关闭该功能。
 
 ### 模型配置
 

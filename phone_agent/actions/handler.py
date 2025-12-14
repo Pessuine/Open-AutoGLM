@@ -53,7 +53,11 @@ class ActionHandler:
         self.takeover_callback = takeover_callback or self._default_takeover
 
     def execute(
-        self, action: dict[str, Any], screen_width: int, screen_height: int
+        self,
+        action: dict[str, Any],
+        screen_width: int,
+        screen_height: int,
+        context: dict[str, Any] | None = None,
     ) -> ActionResult:
         """
         Execute an action from the AI model.
@@ -81,6 +85,12 @@ class ActionHandler:
             )
 
         action_name = action.get("action")
+        if action_name in {"Type", "Type_Name"}:
+            from phone_agent.rewriter import rewrite
+
+            rewritten = rewrite(action.get("text", ""), context or {})
+            action = action.copy()
+            action["text"] = rewritten
         handler_method = self._get_handler(action_name)
 
         if handler_method is None:
